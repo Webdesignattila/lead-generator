@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkomsten Portal — Webdesign By Attila</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--ink:#0b0a09;--panel:#14120f;--panel2:#1b1814;--line:#2a251e;--gold:#c9a96a;--gold2:#e8d3a2;--text:#f1ece2;--mute:#9a9082;--ok:#7fb59a;--warn:#e0a35a;--bad:#d9786a}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a2114 0,transparent 60%),var(--ink);color:var(--text);font:400 15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.01em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+header{display:flex;justify-content:space-between;align-items:center;padding:36px 0 24px;gap:16px;flex-wrap:wrap}
+.brand small{display:block;color:var(--gold);letter-spacing:.28em;font-size:11px;text-transform:uppercase;margin-bottom:6px}
+.brand h1{font-size:40px;line-height:1}
+.btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;border:0;border-radius:999px;padding:10px 20px;font:600 13px Inter;cursor:pointer;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn.sm{padding:6px 12px;font-size:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:8px 0 28px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .25s,border-color .25s}
+.kpi:hover{transform:translateY(-2px);border-color:#4a3e28}
+.kpi span{color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.kpi b{display:block;font:600 38px 'Cormorant Garamond',serif;color:var(--gold2);margin-top:8px}
+.kpi i{font-style:normal;color:var(--mute);font-size:12px}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:28px}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;font-size:13px}
+.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.track{height:12px;border-radius:99px;background:#0e0c0a;display:flex;overflow:hidden}
+.track u{display:block;height:100%;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.g{background:linear-gradient(90deg,#8d733f,var(--gold2))}.o{background:#4a4033}
+.legend{display:flex;gap:16px;color:var(--mute);font-size:12px;margin-top:14px}
+.legend em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;font-style:normal}
+.alert{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.alert:last-child{border:0}.alert b{color:var(--warn);font-weight:600}
+.tools{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+input,select,textarea{background:#0e0c0a;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)}
+.tools input{max-width:320px}.tools select{max-width:200px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--mute);font:500 11px Inter;letter-spacing:.14em;text-transform:uppercase;padding:12px 14px}
+td{padding:16px 14px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .2s}tbody tr:hover{background:#1b1814}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid}
+.p-ok{color:var(--ok);border-color:#2f4a3d}.p-open{color:var(--gold2);border-color:#5a4a2c}.p-warn{color:var(--warn);border-color:#5a4126}
+.tablewrap{overflow-x:auto;padding:8px 8px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;justify-content:flex-end;z-index:10}
+.overlay.on{display:flex}
+.panel{width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line);padding:32px;overflow-y:auto;animation:slide .3s ease}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.panel h2{font-size:34px;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:16px}
+.row span{color:var(--mute)}.row b{text-align:right;font-weight:500}
+.note{margin:18px 0;color:var(--mute);font-size:14px}
+.flag{background:#2a1f12;border:1px solid #5a4126;color:var(--warn);padding:10px 14px;border-radius:12px;font-size:13px;margin-top:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.form label{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}.form .full{grid-column:1/-1}
+h3.sec{font-size:26px;margin:0 0 4px}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:32px 0 48px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.wrap{padding:0 18px}.brand h1{font-size:32px}.bar{grid-template-columns:100px 1fr 70px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><small>Webdesign By Attila</small><h1>Inkomsten Portal</h1></div>
+  <div class="actions">
+    <button class="btn ghost" id="bSettings">Factuurgegevens</button>
+    <button class="btn ghost" id="bCsv">Export CSV</button>
+    <button class="btn ghost" id="bZip">Alle facturen (zip)</button>
+    <button class="btn" id="bAdd">+ Nieuwe klant</button>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="grid2">
+  <div class="card"><h3 class="sec">Per klant</h3><div class="bars" id="bars"></div>
+    <div class="legend"><span><em style="background:var(--gold)"></em>Ontvangen</span><span><em style="background:#4a4033"></em>Nog te ontvangen</span></div></div>
+  <div class="card"><h3 class="sec">Controleren</h3><div id="alerts"></div></div>
+</section>
+
+<section class="card" style="padding:18px">
+  <div class="tools" style="padding:6px 6px 0">
+    <input id="q" placeholder="Zoek klant…">
+    <select id="f"><option value="all">Alle klanten</option><option value="open">Openstaand</option><option value="paid">Volledig betaald</option><option value="warn">Controleren</option></select>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>Klant</th><th class="num">Ontvangen</th><th class="num">Nog te ontvangen</th><th>Hosting</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<footer>Gegevens staan alleen in jouw browser. Bron: Webdesign Attila – inkomsten.xlsx</footer>
+</div>
+
+<div class="overlay" id="ov"><div class="panel" id="panel"></div></div>
+
+<script>
+const SEED=[
+{id:1,naam:"Bart Kloosterman",ont:549.4,rest:349.5,hosting:"199,90 per jaar",periode:"Jaarlijks",volgende:"1 dec 2027 (voorlopig)",flag:"Activatiedatum hosting onbekend",note:"Ontvangen op 1 dec 2026: 349,50 euro aanbetaling website en 199,90 euro eerste jaar hosting. Rest 349,50 euro bij oplevering. Hosting inclusief domein en e-mail; volgende betaling 1 jaar na activatie, activatiedatum onbekend."},
+{id:2,naam:"Joan Marsman",ont:99.5,rest:99.5,hosting:"Onbekend",periode:"",volgende:"",flag:"Datum aanbetaling en hostingkeuze onbekend",note:"Aanbetaling 99,50 euro ontvangen; datum onbekend. Rest 99,50 euro bij eigen domein. Hostingkeuze nagevraagd op 22 dec; nog onbekend."},
+{id:3,naam:"Jamal (Timmerbedrijf Fier)",ont:25,rest:174,hosting:"Eigen WordPress",periode:"",volgende:"",flag:"Vervolg na nieuwjaar: status controleren",note:"Timmerbedrijf Fier: 25 euro ontvangen op 11 dec 2026. Rest 174 euro zodra de website naar wens is; vervolg na nieuwjaar, huidige status controleren. Hosting apart: klant kiest eigen WordPress-abonnement."},
+{id:4,naam:"Theo Verhoek",ont:500,rest:948,hosting:"",periode:"",volgende:"",flag:"Betaalmoment en datum onbekend",note:"500 euro contant ontvangen; datum onbekend. Nog 948 euro te ontvangen; betaalmoment onbekend."},
+{id:5,naam:"D&S Advies en organisatie",ont:799.89,rest:null,hosting:"",periode:"",volgende:"",flag:"Bedrag wijkt 0,40 af (699,99 + 99,50); rest onbekend",note:"Totaal bevestigd: 799,89 euro. Opgegeven 699,99 + 99,50 wijkt 0,40 af; controleren. Rest onbekend."},
+{id:6,naam:"Trefpunt Mastenbroek",ont:200,rest:0,hosting:"Zelf",periode:"",volgende:"",flag:"",note:"200 euro ontvangen; nog te ontvangen: 0 euro."},
+{id:7,naam:"Dolde Heerde",ont:300,rest:0,hosting:"Zelf",periode:"",volgende:"",flag:"",note:"300 euro ontvangen; nog te ontvangen: 0 euro."},
+{id:8,naam:"A. Kloosterman Riet",ont:299.99,rest:0,hosting:"Zelf",periode:"",volgende:"",flag:"",note:"299,99 euro ontvangen; nog te ontvangen: 0 euro."}];
+const $=s=>document.querySelector(s);
+const eur=n=>n==null?"Onbekend":new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(n);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let data=load("portal.clients",SEED), cfg=load("portal.cfg",{bedrijf:"Webdesign By Attila",adres:"",kvk:"",btw:"",iban:"",prefix:"2026-",teller:1,termijn:14}), nums=load("portal.nums",{});
+const save=()=>{localStorage.setItem("portal.clients",JSON.stringify(data));localStorage.setItem("portal.cfg",JSON.stringify(cfg));localStorage.setItem("portal.nums",JSON.stringify(nums))};
+const status=c=>c.rest==null||c.flag?"warn":c.rest>0?"open":"paid";
+const pill=c=>{const s=status(c);return s==="paid"?'<span class="pill p-ok">Betaald</span>':s==="open"&&!c.flag?'<span class="pill p-open">Openstaand</span>':'<span class="pill p-warn">Controleren</span>'};
+
+function render(){
+  const ont=data.reduce((a,c)=>a+(c.ont||0),0), rest=data.reduce((a,c)=>a+(c.rest||0),0);
+  const open=data.filter(c=>(c.rest||0)>0).length, unk=data.filter(c=>c.rest==null).length;
+  $("#kpis").innerHTML=[["Ontvangen",eur(ont),`${data.length} klanten`],["Nog te ontvangen",eur(rest),`${open} klanten openstaand`+(unk?`, ${unk} onbekend`:"")],["Totale waarde",eur(ont+rest),"ontvangen + bekende rest"],["Gem. per klant",eur(ont/(data.length||1)),"ontvangen"]]
+   .map(k=>`<div class="card kpi"><span>${k[0]}</span><b>${k[1]}</b><i>${k[2]}</i></div>`).join("");
+  const max=Math.max(...data.map(c=>(c.ont||0)+(c.rest||0)),1);
+  $("#bars").innerHTML=data.map(c=>`<div class="bar"><span class="nm">${esc(c.naam)}</span><div class="track"><u class="g" style="width:${(c.ont||0)/max*100}%"></u><u class="o" style="width:${(c.rest||0)/max*100}%"></u></div><span class="num">${eur((c.ont||0)+(c.rest||0))}</span></div>`).join("");
+  const al=data.filter(c=>c.flag);
+  $("#alerts").innerHTML=al.length?al.map(c=>`<div class="alert"><b>${esc(c.naam.split(" (")[0])}</b><span>${esc(c.flag)}</span></div>`).join(""):'<div class="alert">Niets om te controleren.</div>';
+  const q=$("#q").value.toLowerCase(), f=$("#f").value;
+  $("#tb").innerHTML=data.filter(c=>c.naam.toLowerCase().includes(q)&&(f==="all"||(f==="open"&&(c.rest||0)>0)||(f==="paid"&&status(c)==="paid")||(f==="warn"&&(c.flag||c.rest==null)))).map(c=>
+   `<tr data-id="${c.id}"><td><b>${esc(c.naam)}</b></td><td class="num">${eur(c.ont)}</td><td class="num">${eur(c.rest)}</td><td>${esc(c.hosting)||"—"}</td><td>${pill(c)}</td></tr>`).join("")||'<tr><td colspan="5" style="color:var(--mute)">Geen klanten gevonden.</td></tr>';
+}
+const open=h=>{$("#panel").innerHTML=h;$("#ov").classList.add("on")};
+const close=()=>$("#ov").classList.remove("on");
+$("#ov").onclick=e=>{if(e.target.id==="ov")close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("#q").oninput=render;$("#f").onchange=render;
+$("#tb").onclick=e=>{const tr=e.target.closest("tr");if(tr?.dataset.id)detail(+tr.dataset.id)};
+
+function detail(id){
+  const c=data.find(x=>x.id===id);
+  open(`<button class="btn ghost sm" onclick="close_()">Sluiten</button><div style="height:18px"></div>
+  <h2>${esc(c.naam)}</h2>${pill(c)}
+  <div style="margin-top:18px">
+  <div class="row"><span>Ontvangen</span><b>${eur(c.ont)}</b></div>
+  <div class="row"><span>Nog te ontvangen</span><b>${eur(c.rest)}</b></div>
+  <div class="row"><span>Hosting / onderhoud</span><b>${esc(c.hosting)||"—"}</b></div>
+  <div class="row"><span>Periode</span><b>${esc(c.periode)||"—"}</b></div>
+  <div class="row"><span>Volgende betaling</span><b>${esc(c.volgende)||"—"}</b></div></div>
+  <p class="note">${esc(c.note)}</p>${c.flag?`<div class="flag">⚠ ${esc(c.flag)}</div>`:""}
+  <div class="actions" style="margin-top:24px">
+   <button class="btn" onclick="invoice(${id},'ont')" ${c.ont>0?"":"disabled"}>Factuur ontvangen (PDF)</button>
+   <button class="btn" onclick="invoice(${id},'rest')" ${c.rest>0?"":"disabled style='opacity:.4'"}>Factuur openstaand (PDF)</button>
+   <button class="btn ghost" onclick="edit(${id})">Bewerken</button>
+   <button class="btn ghost" onclick="del(${id})">Verwijderen</button></div>`);
+}
+window.close_=close;
+function edit(id){
+  const c=id?data.find(x=>x.id===id):{naam:"",ont:0,rest:0,hosting:"",periode:"",volgende:"",flag:"",note:""};
+  const f=(k,l,t="text",full="")=>`<div class="${full}"><label>${l}</label><input data-k="${k}" type="${t}" step="0.01" value="${esc(c[k]??"")}"></div>`;
+  open(`<h2>${id?"Klant bewerken":"Nieuwe klant"}</h2><div class="form">${f("naam","Naam","text","full")}${f("ont","Ontvangen (€)","number")}${f("rest","Nog te ontvangen (€, leeg = onbekend)","number")}${f("hosting","Hosting")}${f("periode","Periode")}${f("volgende","Volgende betaling","text","full")}${f("flag","Controlepunt (leeg = geen)","text","full")}
+  <div class="full"><label>Toelichting</label><textarea data-k="note" rows="5">${esc(c.note)}</textarea></div></div>
+  <div class="actions"><button class="btn" onclick="saveClient(${id||0})">Opslaan</button><button class="btn ghost" onclick="close_()">Annuleren</button></div>`);
+}
+window.edit=edit;
+window.saveClient=id=>{
+  const o={};document.querySelectorAll("#panel [data-k]").forEach(i=>o[i.dataset.k]=i.value);
+  if(!o.naam.trim())return alert("Vul een naam in.");
+  o.ont=parseFloat(o.ont)||0;o.rest=o.rest===""?null:parseFloat(o.rest);
+  if(id)Object.assign(data.find(x=>x.id===id),o);else data.push({id:Date.now(),...o});
+  save();render();close();
+};
+window.del=id=>{if(confirm("Deze klant verwijderen?")){data=data.filter(x=>x.id!==id);save();render();close()}};
+$("#bAdd").onclick=()=>edit(0);
+
+$("#bSettings").onclick=()=>{
+  const f=(k,l,t="text",full="")=>`<div class="${full}"><label>${l}</label><input data-k="${k}" type="${t}" value="${esc(cfg[k])}"></div>`;
+  open(`<h2>Factuurgegevens</h2><p class="note">Eenmalig invullen. Komt op elke factuur. Lege velden worden weggelaten.</p><div class="form">${f("bedrijf","Bedrijfsnaam","text","full")}${f("adres","Adres","text","full")}${f("kvk","KvK-nummer")}${f("btw","Btw-nummer (of tekst kleine ondernemersregeling)")}${f("iban","IBAN","text","full")}${f("prefix","Factuurnummer-voorvoegsel")}${f("teller","Volgend nummer","number")}${f("termijn","Betaaltermijn (dagen)","number")}</div>
+  <div class="actions"><button class="btn" onclick="saveCfg()">Opslaan</button><button class="btn ghost" onclick="close_()">Annuleren</button></div>`);
+};
+window.saveCfg=()=>{document.querySelectorAll("#panel [data-k]").forEach(i=>cfg[i.dataset.k]=["teller","termijn"].includes(i.dataset.k)?(parseInt(i.value)||1):i.value);save();close()};
+
+function number(id,type){
+  const k=id+":"+type;
+  if(!nums[k]){nums[k]=cfg.prefix+String(cfg.teller++).padStart(3,"0");save()}
+  return nums[k];
+}
+function makeInvoice(c,type){
+  const {jsPDF}=window.jspdf, d=new jsPDF({unit:"mm",format:"a4"});
+  const amt=type==="ont"?c.ont:c.rest, paid=type==="ont";
+  const today=new Date(), fmt=x=>x.toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"});
+  const due=new Date(today.getTime()+cfg.termijn*864e5), no=number(c.id,type);
+  d.setFillColor(11,10,9);d.rect(0,0,210,42,"F");
+  d.setTextColor(232,211,162);d.setFont("times","bold");d.setFontSize(24);d.text(cfg.bedrijf||"Webdesign By Attila",20,24);
+  d.setFontSize(9);d.setFont("helvetica","normal");d.text(paid?"BETAALBEWIJS / FACTUUR":"FACTUUR",20,32);
+  d.setTextColor(40);d.setFontSize(10);
+  let y=56;[cfg.adres,cfg.kvk&&"KvK: "+cfg.kvk,cfg.btw&&"Btw: "+cfg.btw,cfg.iban&&"IBAN: "+cfg.iban].filter(Boolean).forEach(t=>{d.text(t,20,y);y+=5});
+  d.setFont("helvetica","bold");d.text("Factuur aan",120,56);d.setFont("helvetica","normal");d.text(c.naam,120,62);
+  d.text("Factuurnummer: "+no,120,72);d.text("Datum: "+fmt(today),120,77);if(!paid)d.text("Vervaldatum: "+fmt(due),120,82);
+  y=Math.max(y,95)+8;d.setDrawColor(201,169,106);d.line(20,y,190,y);
+  d.setFont("helvetica","bold");d.text("Omschrijving",20,y+7);d.text("Bedrag",190,y+7,{align:"right"});d.line(20,y+10,190,y+10);
+  d.setFont("helvetica","normal");
+  const desc=paid?"Webdesign – reeds ontvangen betalingen":"Webdesign – nog te ontvangen bedrag";
+  d.text(desc,20,y+18);d.text(eur(amt).replace(/\u00a0/g," "),190,y+18,{align:"right"});
+  if(c.hosting&&/\d/.test(c.hosting)&&paid){d.setFontSize(9);d.setTextColor(110);d.text("Waarvan hosting: "+c.hosting,20,y+24);d.setFontSize(10);d.setTextColor(40)}
+  d.line(20,y+30,190,y+30);d.setFont("helvetica","bold");d.setFontSize(12);
+  d.text(paid?"Totaal ontvangen":"Te betalen",20,y+39);d.text(eur(amt).replace(/\u00a0/g," "),190,y+39,{align:"right"});
+  d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(110);
+  d.text(paid?"Dit bedrag is volledig ontvangen. Dank voor uw betaling.":`Gelieve binnen ${cfg.termijn} dagen te betalen${cfg.iban?" op "+cfg.iban:""} o.v.v. ${no}.`,20,y+50);
+  return {pdf:d,name:`Factuur-${no}-${c.naam.replace(/[^\w]+/g,"_")}.pdf`};
+}
+window.invoice=(id,type)=>{
+  if(!window.jspdf)return alert("PDF-bibliotheek niet geladen (internet nodig).");
+  const c=data.find(x=>x.id===id);if(c[type]==null||c[type]<=0)return;
+  if(c.flag&&!confirm("Let op: "+c.flag+"\nToch factuur maken?"))return;
+  const r=makeInvoice(c,type);r.pdf.save(r.name);
+};
+$("#bZip").onclick=async()=>{
+  if(!window.jspdf||!window.JSZip)return alert("Bibliotheken niet geladen (internet nodig).");
+  const z=new JSZip();let n=0;
+  data.forEach(c=>["ont","rest"].forEach(t=>{if(c[t]>0){const r=makeInvoice(c,t);z.file(r.name,r.pdf.output("arraybuffer"));n++}}));
+  dl(await z.generateAsync({type:"blob"}),"facturen.zip");
+  alert(n+" facturen gedownload. Controleer klanten met een ⚠ eerst.");
+};
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
+$("#bCsv").onclick=()=>{
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["Klant","Ontvangen","Nog te ontvangen","Hosting","Periode","Volgende betaling","Toelichting"],...data.map(c=>[c.naam,c.ont,c.rest??"Onbekend",c.hosting,c.periode,c.volgende,c.note])];
+  dl(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv"}),"inkomsten.csv");
+};
+render();
+</script>
+</body>
+</html>
